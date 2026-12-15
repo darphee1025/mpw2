@@ -1,0 +1,1 @@
+"""Shared cocotb simulation infrastructure."""

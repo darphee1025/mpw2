@@ -1,0 +1,1 @@
+"""Shared chip case scenarios."""

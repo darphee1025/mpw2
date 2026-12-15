@@ -1,0 +1,259 @@
+// OTP simulation image: 256 physical bytes in $readmemh hexadecimal format.
+// Page 1 0x01[0] is a provisional LBIST startup enable allocation.
+// Page 2 is unused in the current single-page configuration.
+@00 00 // 0x00: INFO: shared page configuration; ECC enabled (bit 2 = 0)
+@01 01 // 0x01: Page 1 payload byte 0: LBIST startup enable bit 0 = 1 (provisional)
+@02 00 // 0x02: Page 1 payload byte 1
+@03 00 // 0x03: Page 1 payload byte 2
+@04 00 // 0x04: Page 1 payload byte 3
+@05 00 // 0x05: Page 1 payload byte 4
+@06 00 // 0x06: Page 1 payload byte 5
+@07 00 // 0x07: Page 1 payload byte 6
+@08 00 // 0x08: Page 1 payload byte 7
+@09 00 // 0x09: Page 1 payload byte 8
+@0A 00 // 0x0A: Page 1 payload byte 9
+@0B 00 // 0x0B: Page 1 payload byte 10
+@0C 00 // 0x0C: Page 1 payload byte 11
+@0D 00 // 0x0D: Page 1 payload byte 12
+@0E 00 // 0x0E: Page 1 payload byte 13
+@0F 00 // 0x0F: Page 1 payload byte 14
+@10 00 // 0x10: Page 1 payload byte 15
+@11 00 // 0x11: Page 1 payload byte 16
+@12 00 // 0x12: Page 1 payload byte 17
+@13 00 // 0x13: Page 1 payload byte 18
+@14 00 // 0x14: Page 1 payload byte 19
+@15 00 // 0x15: Page 1 payload byte 20
+@16 00 // 0x16: Page 1 payload byte 21
+@17 00 // 0x17: Page 1 payload byte 22
+@18 00 // 0x18: Page 1 payload byte 23
+@19 00 // 0x19: Page 1 payload byte 24
+@1A 00 // 0x1A: Page 1 payload byte 25
+@1B 00 // 0x1B: Page 1 payload byte 26
+@1C 00 // 0x1C: Page 1 payload byte 27
+@1D 00 // 0x1D: Page 1 payload byte 28
+@1E 00 // 0x1E: Page 1 payload byte 29
+@1F 00 // 0x1F: Page 1 payload byte 30
+@20 00 // 0x20: Page 1 payload byte 31
+@21 00 // 0x21: Page 1 payload byte 32
+@22 00 // 0x22: Page 1 payload byte 33
+@23 00 // 0x23: Page 1 payload byte 34
+@24 00 // 0x24: Page 1 payload byte 35
+@25 00 // 0x25: Page 1 payload byte 36
+@26 00 // 0x26: Page 1 payload byte 37
+@27 00 // 0x27: Page 1 payload byte 38
+@28 00 // 0x28: Page 1 payload byte 39
+@29 00 // 0x29: Page 1 payload byte 40
+@2A 00 // 0x2A: Page 1 payload byte 41
+@2B 00 // 0x2B: Page 1 payload byte 42
+@2C 00 // 0x2C: Page 1 payload byte 43
+@2D 00 // 0x2D: Page 1 payload byte 44
+@2E 00 // 0x2E: Page 1 payload byte 45
+@2F 00 // 0x2F: Page 1 payload byte 46
+@30 00 // 0x30: Page 1 payload byte 47
+@31 00 // 0x31: Page 1 payload byte 48
+@32 00 // 0x32: Page 1 payload byte 49
+@33 00 // 0x33: Page 1 payload byte 50
+@34 00 // 0x34: Page 1 payload byte 51
+@35 00 // 0x35: Page 1 payload byte 52
+@36 00 // 0x36: Page 1 payload byte 53
+@37 00 // 0x37: Page 1 payload byte 54
+@38 00 // 0x38: Page 1 payload byte 55
+@39 00 // 0x39: Page 1 payload byte 56
+@3A 00 // 0x3A: Page 1 payload byte 57
+@3B 00 // 0x3B: Page 1 payload byte 58
+@3C 00 // 0x3C: Page 1 payload byte 59
+@3D 00 // 0x3D: Page 1 payload byte 60
+@3E 00 // 0x3E: Page 1 payload byte 61
+@3F 00 // 0x3F: Page 1 payload byte 62
+@40 00 // 0x40: Page 1 payload byte 63
+@41 00 // 0x41: Page 1 payload byte 64
+@42 00 // 0x42: Page 1 payload byte 65
+@43 00 // 0x43: Page 1 payload byte 66
+@44 00 // 0x44: Page 1 payload byte 67
+@45 00 // 0x45: Page 1 payload byte 68
+@46 00 // 0x46: Page 1 payload byte 69
+@47 00 // 0x47: Page 1 payload byte 70
+@48 00 // 0x48: Page 1 payload byte 71
+@49 00 // 0x49: Page 1 payload byte 72
+@4A 00 // 0x4A: Page 1 payload byte 73
+@4B 00 // 0x4B: Page 1 payload byte 74
+@4C 00 // 0x4C: Page 1 payload byte 75
+@4D 00 // 0x4D: Page 1 payload byte 76
+@4E 00 // 0x4E: Page 1 payload byte 77
+@4F 00 // 0x4F: Page 1 payload byte 78
+@50 00 // 0x50: Page 1 payload byte 79
+@51 00 // 0x51: Page 1 payload byte 80
+@52 00 // 0x52: Page 1 payload byte 81
+@53 00 // 0x53: Page 1 payload byte 82
+@54 00 // 0x54: Page 1 payload byte 83
+@55 00 // 0x55: Page 1 payload byte 84
+@56 00 // 0x56: Page 1 payload byte 85
+@57 00 // 0x57: Page 1 payload byte 86
+@58 00 // 0x58: Page 1 payload byte 87
+@59 00 // 0x59: Page 1 payload byte 88
+@5A 00 // 0x5A: Page 1 payload byte 89
+@5B 00 // 0x5B: Page 1 payload byte 90
+@5C 00 // 0x5C: Page 1 payload byte 91
+@5D 00 // 0x5D: Page 1 payload byte 92
+@5E 00 // 0x5E: Page 1 payload byte 93
+@5F 00 // 0x5F: Page 1 payload byte 94
+@60 00 // 0x60: Page 1 payload byte 95
+@61 00 // 0x61: Page 1 payload byte 96
+@62 00 // 0x62: Page 1 payload byte 97
+@63 00 // 0x63: Page 1 payload byte 98
+@64 00 // 0x64: Page 1 payload byte 99
+@65 00 // 0x65: Page 1 payload byte 100
+@66 00 // 0x66: Page 1 payload byte 101
+@67 00 // 0x67: Page 1 payload byte 102
+@68 00 // 0x68: Page 1 payload byte 103
+@69 00 // 0x69: Page 1 payload byte 104
+@6A 00 // 0x6A: Page 1 payload byte 105
+@6B 00 // 0x6B: Page 1 payload byte 106
+@6C 00 // 0x6C: Page 1 payload byte 107
+@6D 00 // 0x6D: Page 1 payload byte 108
+@6E 00 // 0x6E: Page 1 payload byte 109
+@6F 00 // 0x6F: Page 1 payload byte 110
+@70 88 // 0x70: user_pattern_count_data bits [7:0]
+@71 1A // 0x71: user_pattern_count_data bits [15:8]
+@72 69 // 0x72: user_prpg_seed bits [7:0]
+@73 F1 // 0x73: user_prpg_seed bits [15:8]
+@74 D4 // 0x74: user_prpg_seed bits [23:16]
+@75 12 // 0x75: user_prpg_seed bits [30:24]; bit 7 reserved, zero
+@76 55 // 0x76: user_misr_signature bits [7:0]
+@77 9C // 0x77: user_misr_signature bits [15:8]
+@78 F0 // 0x78: user_misr_signature bits [23:16]
+@79 1E // 0x79: user_misr_signature bits [29:24]; bits [7:6] reserved, zero
+@7A 03 // 0x7A: Page 1 ECC block 0, bits [7:0]
+@7B 00 // 0x7B: Page 1 ECC block 1, bits [7:0]
+@7C 62 // 0x7C: Page 1 ECC block 2, bits [7:0]
+@7D 00 // 0x7D: Page 1 ECC high bits [2:0]
+@7E 3D // 0x7E: Page 1 CRC16 low byte
+@7F EA // 0x7F: Page 1 CRC16 high byte
+@80 00 // 0x80: Reserved; Page 2 uses shared INFO at 0x00
+@81 00 // 0x81: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@82 00 // 0x82: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@83 00 // 0x83: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@84 00 // 0x84: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@85 00 // 0x85: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@86 00 // 0x86: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@87 00 // 0x87: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@88 00 // 0x88: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@89 00 // 0x89: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@8A 00 // 0x8A: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@8B 00 // 0x8B: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@8C 00 // 0x8C: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@8D 00 // 0x8D: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@8E 00 // 0x8E: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@8F 00 // 0x8F: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@90 00 // 0x90: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@91 00 // 0x91: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@92 00 // 0x92: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@93 00 // 0x93: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@94 00 // 0x94: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@95 00 // 0x95: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@96 00 // 0x96: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@97 00 // 0x97: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@98 00 // 0x98: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@99 00 // 0x99: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@9A 00 // 0x9A: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@9B 00 // 0x9B: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@9C 00 // 0x9C: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@9D 00 // 0x9D: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@9E 00 // 0x9E: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@9F 00 // 0x9F: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A0 00 // 0xA0: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A1 00 // 0xA1: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A2 00 // 0xA2: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A3 00 // 0xA3: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A4 00 // 0xA4: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A5 00 // 0xA5: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A6 00 // 0xA6: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A7 00 // 0xA7: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A8 00 // 0xA8: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@A9 00 // 0xA9: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@AA 00 // 0xAA: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@AB 00 // 0xAB: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@AC 00 // 0xAC: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@AD 00 // 0xAD: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@AE 00 // 0xAE: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@AF 00 // 0xAF: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B0 00 // 0xB0: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B1 00 // 0xB1: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B2 00 // 0xB2: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B3 00 // 0xB3: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B4 00 // 0xB4: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B5 00 // 0xB5: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B6 00 // 0xB6: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B7 00 // 0xB7: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B8 00 // 0xB8: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@B9 00 // 0xB9: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@BA 00 // 0xBA: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@BB 00 // 0xBB: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@BC 00 // 0xBC: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@BD 00 // 0xBD: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@BE 00 // 0xBE: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@BF 00 // 0xBF: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C0 00 // 0xC0: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C1 00 // 0xC1: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C2 00 // 0xC2: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C3 00 // 0xC3: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C4 00 // 0xC4: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C5 00 // 0xC5: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C6 00 // 0xC6: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C7 00 // 0xC7: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C8 00 // 0xC8: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@C9 00 // 0xC9: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@CA 00 // 0xCA: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@CB 00 // 0xCB: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@CC 00 // 0xCC: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@CD 00 // 0xCD: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@CE 00 // 0xCE: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@CF 00 // 0xCF: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D0 00 // 0xD0: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D1 00 // 0xD1: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D2 00 // 0xD2: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D3 00 // 0xD3: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D4 00 // 0xD4: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D5 00 // 0xD5: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D6 00 // 0xD6: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D7 00 // 0xD7: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D8 00 // 0xD8: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@D9 00 // 0xD9: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@DA 00 // 0xDA: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@DB 00 // 0xDB: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@DC 00 // 0xDC: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@DD 00 // 0xDD: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@DE 00 // 0xDE: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@DF 00 // 0xDF: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E0 00 // 0xE0: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E1 00 // 0xE1: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E2 00 // 0xE2: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E3 00 // 0xE3: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E4 00 // 0xE4: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E5 00 // 0xE5: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E6 00 // 0xE6: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E7 00 // 0xE7: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E8 00 // 0xE8: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@E9 00 // 0xE9: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@EA 00 // 0xEA: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@EB 00 // 0xEB: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@EC 00 // 0xEC: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@ED 00 // 0xED: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@EE 00 // 0xEE: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@EF 00 // 0xEF: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F0 00 // 0xF0: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F1 00 // 0xF1: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F2 00 // 0xF2: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F3 00 // 0xF3: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F4 00 // 0xF4: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F5 00 // 0xF5: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F6 00 // 0xF6: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F7 00 // 0xF7: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F8 00 // 0xF8: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@F9 00 // 0xF9: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@FA 00 // 0xFA: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@FB 00 // 0xFB: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@FC 00 // 0xFC: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@FD 00 // 0xFD: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@FE 00 // 0xFE: Page 2 unused; placeholder 0x00 (not a valid checked image)
+@FF 00 // 0xFF: Page 2 unused; placeholder 0x00 (not a valid checked image)

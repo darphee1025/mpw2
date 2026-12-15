@@ -1,0 +1,1174 @@
+{
+  "title": "从输入资料到 HDL 与仿真",
+  "subtitle": "JWQ79803 MPW · 规格、设计与验证闭环",
+  "lang": "en",
+  "diagrams": [
+    {
+      "id": "flow",
+      "title": "开发流程总览",
+      "tag": "规格到成果",
+      "summary": "第一列为输入资料，第二列为 Codex / AI，第三列为项目表格与 Design Spec / Report。图中标注各环节适用的本地 Skill；每一步发现的问题均可反馈给 AI。该图是目标流程。",
+      "direction": "LR",
+      "spacing": {
+        "rank": 62,
+        "node": 30,
+        "edge": 18
+      },
+      "nodes": [
+        {
+          "id": "excel",
+          "title": "Demo Excel + FPGA Pin",
+          "desc": "spreadsheets:Spreadsheets · 模板及板卡引脚表",
+          "color": "blue",
+          "x": 0,
+          "y": 0,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "comp",
+          "title": "竞品 PDF\nmarkitdown · pdf:pdf",
+          "desc": "CJ955：规格提取与原图核对。",
+          "color": "blue",
+          "x": 0,
+          "y": 220,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "fpga",
+          "title": "FPGA 板卡 PDF\nmarkitdown · pdf:pdf",
+          "desc": "AC7010C/AC7020C 手册、原理图。",
+          "color": "blue",
+          "x": 0,
+          "y": 440,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "ai",
+          "title": "Codex / AI",
+          "desc": "分析输入资料及反馈问题，提出修改建议。",
+          "color": "violet",
+          "x": 420,
+          "y": 220,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "tables",
+          "title": "项目接口表 + 寄存器表\nspreadsheets:Spreadsheets",
+          "desc": "按模板与项目需求整理；明确待确认项。",
+          "color": "amber",
+          "x": 840,
+          "y": 40,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "spec",
+          "title": "Design Spec / Report",
+          "desc": "design-report-md-typora · 规格与设计文档",
+          "color": "amber",
+          "size": "lg",
+          "x": 840,
+          "y": 400,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "plan",
+          "title": "架构 + 验证计划\ndigital-verify-skill",
+          "desc": "数模职责、设计架构及可追溯测试点。",
+          "color": "violet",
+          "x": 1260,
+          "y": 40,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "review",
+          "title": "工程师审查与确认",
+          "desc": "核对规格、差异、假设和验证范围。",
+          "color": "amber",
+          "x": 1260,
+          "y": 250,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "hdl",
+          "title": "HDL 实现与检查\ndigital-designer-skill",
+          "desc": "可综合 RTL、公共模块与顶层集成。",
+          "color": "teal",
+          "size": "lg",
+          "x": 1260,
+          "y": 460,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "cocotb",
+          "title": "Cocotb 分层仿真\ndigital-verify-skill",
+          "desc": "Module / Chip / FPGA 相关测试。",
+          "color": "green",
+          "x": 1680,
+          "y": 70,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "pyuvm",
+          "title": "pytest + pyuvm",
+          "desc": "进一步组织验证场景及回归。",
+          "color": "green",
+          "x": 1680,
+          "y": 300,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "result",
+          "title": "Sim 成果与结果审查",
+          "desc": "测试结果、日志、波形与问题清单。",
+          "color": "green",
+          "size": "lg",
+          "x": 2100,
+          "y": 220,
+          "w": 290,
+          "h": 140
+        },
+        {
+          "id": "close",
+          "title": "各步骤问题汇总",
+          "desc": "每个后续步骤均可随时提交问题和修改意见。",
+          "color": "amber",
+          "x": 2100,
+          "y": 450,
+          "w": 290,
+          "h": 140
+        }
+      ],
+      "edges": [
+        {
+          "from": "excel",
+          "to": "ai",
+          "label": "Excel 输入",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.2
+          ],
+          "points": [
+            [
+              350,
+              70
+            ],
+            [
+              350,
+              248
+            ]
+          ]
+        },
+        {
+          "from": "comp",
+          "to": "ai",
+          "label": "功能需求",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "from": "fpga",
+          "to": "ai",
+          "label": "板级约束",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.8
+          ],
+          "points": [
+            [
+              380,
+              510
+            ],
+            [
+              380,
+              332
+            ]
+          ]
+        },
+        {
+          "from": "ai",
+          "to": "tables",
+          "label": "项目表格",
+          "fromAnchor": [
+            1,
+            0.25
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              770,
+              255
+            ],
+            [
+              770,
+              110
+            ]
+          ]
+        },
+        {
+          "from": "ai",
+          "to": "spec",
+          "label": "规格与差异",
+          "fromAnchor": [
+            1,
+            0.75
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              800,
+              325
+            ],
+            [
+              800,
+              470
+            ]
+          ]
+        },
+        {
+          "from": "tables",
+          "to": "spec",
+          "label": "项目定义",
+          "kind": "main",
+          "fromAnchor": [
+            0.5,
+            1
+          ],
+          "toAnchor": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "from": "spec",
+          "to": "plan",
+          "label": "设计输入",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              1200,
+              470
+            ],
+            [
+              1200,
+              110
+            ]
+          ]
+        },
+        {
+          "from": "plan",
+          "to": "review",
+          "label": "审查",
+          "kind": "main",
+          "fromAnchor": [
+            0.5,
+            1
+          ],
+          "toAnchor": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "from": "review",
+          "to": "hdl",
+          "label": "确认后实现",
+          "kind": "main",
+          "fromAnchor": [
+            0.5,
+            1
+          ],
+          "toAnchor": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "from": "spec",
+          "to": "hdl",
+          "label": "digital-designer-skill",
+          "fromAnchor": [
+            0.8,
+            1
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              1072,
+              620
+            ],
+            [
+              1215,
+              620
+            ],
+            [
+              1215,
+              530
+            ]
+          ]
+        },
+        {
+          "from": "hdl",
+          "to": "cocotb",
+          "label": "待测设计",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              1615,
+              530
+            ],
+            [
+              1615,
+              140
+            ]
+          ]
+        },
+        {
+          "from": "cocotb",
+          "to": "pyuvm",
+          "label": "进一步验证",
+          "kind": "main",
+          "fromAnchor": [
+            0.5,
+            1
+          ],
+          "toAnchor": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "from": "cocotb",
+          "to": "result",
+          "label": "仿真结果",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.25
+          ],
+          "points": [
+            [
+              2030,
+              140
+            ],
+            [
+              2030,
+              255
+            ]
+          ]
+        },
+        {
+          "from": "pyuvm",
+          "to": "result",
+          "label": "回归结果",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.75
+          ],
+          "points": [
+            [
+              2060,
+              370
+            ],
+            [
+              2060,
+              325
+            ]
+          ]
+        },
+        {
+          "from": "result",
+          "to": "close",
+          "label": "结果与问题",
+          "kind": "main",
+          "fromAnchor": [
+            0.5,
+            1
+          ],
+          "toAnchor": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "from": "close",
+          "to": "ai",
+          "label": "各步骤的问题与修改意见",
+          "kind": "feedback",
+          "fromAnchor": [
+            0.5,
+            1
+          ],
+          "toAnchor": [
+            0.5,
+            1
+          ],
+          "points": [
+            [
+              2245,
+              730
+            ],
+            [
+              565,
+              730
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "node": "ai",
+          "text": "用 spreadsheets:Spreadsheets 处理 Excel，使用 markitdown 提取 PDF 内容，并在需要版面核对时使用 pdf:pdf；Codex / AI 分析需求及差异。"
+        },
+        {
+          "node": "tables",
+          "text": "使用 spreadsheets:Spreadsheets 结合 demo 模板整理项目接口表、寄存器表及 FPGA 引脚资料。"
+        },
+        {
+          "node": "spec",
+          "text": "使用 design-report-md-typora 整理合并的 Design Spec / Report，记录规格、设计方案、竞品差异及待确认项。"
+        },
+        {
+          "node": "plan",
+          "text": "明确数字架构，使用 digital-verify-skill 制定可追溯的验证计划。"
+        },
+        {
+          "node": "review",
+          "text": "工程师审查后，使用 digital-designer-skill 依据设计文档实现 RTL。"
+        },
+        {
+          "node": "cocotb",
+          "text": "使用 digital-verify-skill 规划并开展模块、芯片和 FPGA 相关设计的 Cocotb 仿真。"
+        },
+        {
+          "node": "pyuvm",
+          "text": "进一步规划 pytest 驱动回归、pyuvm 组织验证组件，并结合 Cocotb 运行仿真。"
+        },
+        {
+          "node": "close",
+          "text": "项目表格、设计文档、验证计划、工程师审查、RTL、仿真与结果审查均可随时将问题反馈给 AI；AI 提出修改建议，工程师审查并复测。"
+        }
+      ],
+      "legend": {
+        "colors": {
+          "blue": "输入资料",
+          "violet": "分析与规划",
+          "amber": "中间文档与审查",
+          "teal": "HDL 成果",
+          "green": "仿真与验证成果"
+        },
+        "edges": {
+          "main": "主要流程",
+          "feedback": "问题反馈"
+        }
+      },
+      "layout": "manual",
+      "route": "orthogonal"
+    },
+    {
+      "id": "verification",
+      "title": "验证分层",
+      "tag": "Sim 细节",
+      "summary": "验证计划与 HDL 分别提供测试需求和待测设计；Cocotb 运行不同层级的仿真，pytest 和 pyuvm 用于进一步组织回归及验证组件。问题反馈给 AI，修改需经工程师审查。该图为目标流程。",
+      "direction": "LR",
+      "spacing": {
+        "rank": 65,
+        "node": 35,
+        "edge": 18
+      },
+      "nodes": [
+        {
+          "id": "testplan",
+          "title": "验证计划\ndigital-verify-skill",
+          "desc": "规格、场景、检查点与覆盖目标。",
+          "color": "amber",
+          "x": 0,
+          "y": 60,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "dut",
+          "title": "HDL 待测设计",
+          "desc": "模块、芯片顶层或 FPGA 相关 RTL。",
+          "color": "teal",
+          "x": 0,
+          "y": 360,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "pytest",
+          "title": "pytest 回归管理",
+          "desc": "测试配置、执行和结果汇总。",
+          "color": "violet",
+          "x": 370,
+          "y": 0,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "uvm",
+          "title": "pyuvm 验证组件",
+          "desc": "sequence、driver、monitor、scoreboard。",
+          "color": "violet",
+          "x": 370,
+          "y": 200,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "coco",
+          "title": "Cocotb 测试平台\ndigital-verify-skill",
+          "desc": "驱动、监测及仿真器接口。",
+          "color": "green",
+          "x": 740,
+          "y": 300,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "module",
+          "title": "Module 仿真",
+          "desc": "独立模块功能与边界场景。",
+          "color": "green",
+          "x": 1110,
+          "y": 0,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "chip",
+          "title": "Chip 仿真",
+          "desc": "芯片数字系统集成场景。",
+          "color": "green",
+          "x": 1110,
+          "y": 200,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "fpga",
+          "title": "FPGA 相关仿真",
+          "desc": "FPGA 适配和数字逻辑场景。",
+          "color": "green",
+          "x": 1110,
+          "y": 400,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "evidence",
+          "title": "验证证据",
+          "desc": "结果、日志、波形和覆盖数据。",
+          "color": "green",
+          "x": 1480,
+          "y": 200,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "closure",
+          "title": "问题汇总",
+          "desc": "记录问题来源、现象与证据。",
+          "color": "amber",
+          "x": 1850,
+          "y": 200,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "ai",
+          "title": "Codex / AI",
+          "desc": "分析问题并提出设计或测试修改建议。",
+          "color": "violet",
+          "x": 1850,
+          "y": 400,
+          "w": 280,
+          "h": 120
+        },
+        {
+          "id": "review",
+          "title": "工程师审查与复测",
+          "desc": "审查修改并按需要重新验证。",
+          "color": "amber",
+          "x": 1480,
+          "y": 400,
+          "w": 280,
+          "h": 120
+        }
+      ],
+      "edges": [
+        {
+          "from": "testplan",
+          "to": "pytest",
+          "label": "测试配置",
+          "fromAnchor": [
+            1,
+            0.3
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              320,
+              96
+            ],
+            [
+              320,
+              60
+            ]
+          ]
+        },
+        {
+          "from": "testplan",
+          "to": "uvm",
+          "label": "验证需求",
+          "fromAnchor": [
+            1,
+            0.7
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              335,
+              144
+            ],
+            [
+              335,
+              260
+            ]
+          ]
+        },
+        {
+          "from": "dut",
+          "to": "coco",
+          "label": "DUT",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              690,
+              420
+            ],
+            [
+              690,
+              360
+            ]
+          ]
+        },
+        {
+          "from": "pytest",
+          "to": "coco",
+          "label": "回归执行",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0.25,
+            0
+          ],
+          "points": [
+            [
+              710,
+              60
+            ],
+            [
+              710,
+              260
+            ],
+            [
+              810,
+              260
+            ]
+          ]
+        },
+        {
+          "from": "uvm",
+          "to": "coco",
+          "label": "基于 Cocotb",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.3
+          ],
+          "points": [
+            [
+              690,
+              260
+            ],
+            [
+              690,
+              336
+            ]
+          ]
+        },
+        {
+          "from": "coco",
+          "to": "module",
+          "label": "模块",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.2
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              1060,
+              324
+            ],
+            [
+              1060,
+              60
+            ]
+          ]
+        },
+        {
+          "from": "coco",
+          "to": "chip",
+          "label": "芯片",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              1075,
+              360
+            ],
+            [
+              1075,
+              260
+            ]
+          ]
+        },
+        {
+          "from": "coco",
+          "to": "fpga",
+          "label": "FPGA",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.8
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ],
+          "points": [
+            [
+              1090,
+              396
+            ],
+            [
+              1090,
+              460
+            ]
+          ]
+        },
+        {
+          "from": "module",
+          "to": "evidence",
+          "label": "结果",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.2
+          ],
+          "points": [
+            [
+              1440,
+              60
+            ],
+            [
+              1440,
+              224
+            ]
+          ]
+        },
+        {
+          "from": "chip",
+          "to": "evidence",
+          "label": "结果",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "from": "fpga",
+          "to": "evidence",
+          "label": "结果",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.8
+          ],
+          "points": [
+            [
+              1425,
+              460
+            ],
+            [
+              1425,
+              296
+            ]
+          ]
+        },
+        {
+          "from": "evidence",
+          "to": "closure",
+          "label": "审查",
+          "kind": "main",
+          "fromAnchor": [
+            1,
+            0.5
+          ],
+          "toAnchor": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "from": "closure",
+          "to": "ai",
+          "label": "问题反馈",
+          "kind": "feedback",
+          "fromAnchor": [
+            0.5,
+            1
+          ],
+          "toAnchor": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "from": "ai",
+          "to": "review",
+          "label": "修改建议",
+          "kind": "main",
+          "fromAnchor": [
+            0,
+            0.5
+          ],
+          "toAnchor": [
+            1,
+            0.5
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "node": "testplan",
+          "text": "使用 digital-verify-skill 从 Design Spec / Report 派生验证场景、检查点和覆盖目标。"
+        },
+        {
+          "node": "dut",
+          "text": "选择对应的模块、芯片顶层或 FPGA 相关 RTL 作为待测设计。"
+        },
+        {
+          "node": "coco",
+          "text": "Cocotb 与 HDL 及仿真器交互；pytest 管理回归，pyuvm 可组织可复用验证组件。"
+        },
+        {
+          "node": "module",
+          "text": "分别开展 Module、Chip 和 FPGA 相关仿真；结果按层级记录。"
+        },
+        {
+          "node": "evidence",
+          "text": "汇总日志、波形、覆盖数据及未关闭问题。"
+        },
+        {
+          "node": "ai",
+          "text": "将验证问题反馈给 Codex / AI；修改建议经工程师审查并按需复测。"
+        }
+      ],
+      "legend": {
+        "colors": {
+          "amber": "规划与问题闭环",
+          "teal": "待测 HDL",
+          "green": "仿真与证据",
+          "violet": "进一步验证"
+        },
+        "edges": {
+          "main": "验证主流程",
+          "feedback": "问题反馈"
+        }
+      },
+      "layout": "manual",
+      "route": "orthogonal"
+    },
+    {
+      "id": "feedback",
+      "title": "各步骤反馈",
+      "tag": "问题闭环",
+      "summary": "表格、设计文档、规划、审查、RTL、仿真和结果检查中的问题，**随时通过问题汇总反馈给 Codex / AI**。修改建议仍由工程师审查，并根据需要重新验证。",
+      "direction": "LR",
+      "spacing": {
+        "rank": 85,
+        "node": 22,
+        "edge": 16
+      },
+      "nodes": [
+        {
+          "id": "tables",
+          "title": "项目接口表 / 寄存器表",
+          "desc": "字段冲突、缺项与接口疑问。",
+          "color": "blue"
+        },
+        {
+          "id": "spec",
+          "title": "Design Spec / Report",
+          "desc": "功能歧义、竞品差异和约束问题。",
+          "color": "blue"
+        },
+        {
+          "id": "plan",
+          "title": "架构 / 验证计划",
+          "desc": "设计取舍、测试遗漏和覆盖缺口。",
+          "color": "blue"
+        },
+        {
+          "id": "review",
+          "title": "工程师审查",
+          "desc": "审查意见与待确认问题。",
+          "color": "blue"
+        },
+        {
+          "id": "rtl",
+          "title": "HDL 实现与检查",
+          "desc": "实现错误、约束冲突和检查结果。",
+          "color": "blue"
+        },
+        {
+          "id": "cocotb",
+          "title": "Cocotb 分层仿真",
+          "desc": "仿真失败、异常波形和模型疑问。",
+          "color": "blue"
+        },
+        {
+          "id": "pyuvm",
+          "title": "pytest + pyuvm",
+          "desc": "回归失败、验证组件与覆盖问题。",
+          "color": "blue"
+        },
+        {
+          "id": "result",
+          "title": "Sim 结果审查",
+          "desc": "结果不一致、未关闭问题和修改意见。",
+          "color": "blue"
+        },
+        {
+          "id": "issues",
+          "title": "问题与修改意见",
+          "desc": "记录来源、证据、影响和待确认事项。",
+          "color": "amber",
+          "size": "lg"
+        },
+        {
+          "id": "ai",
+          "title": "Codex / AI",
+          "desc": "分析原因并提出文档、RTL 或验证修改建议。",
+          "color": "violet",
+          "size": "lg"
+        },
+        {
+          "id": "approve",
+          "title": "工程师审查与复测",
+          "desc": "确认修改并按需执行相关验证。",
+          "color": "green"
+        }
+      ],
+      "edges": [
+        {
+          "from": "tables",
+          "to": "issues",
+          "kind": "feedback"
+        },
+        {
+          "from": "spec",
+          "to": "issues",
+          "kind": "feedback"
+        },
+        {
+          "from": "plan",
+          "to": "issues",
+          "kind": "feedback"
+        },
+        {
+          "from": "review",
+          "to": "issues",
+          "kind": "feedback"
+        },
+        {
+          "from": "rtl",
+          "to": "issues",
+          "kind": "feedback"
+        },
+        {
+          "from": "cocotb",
+          "to": "issues",
+          "kind": "feedback"
+        },
+        {
+          "from": "pyuvm",
+          "to": "issues",
+          "kind": "feedback"
+        },
+        {
+          "from": "result",
+          "to": "issues",
+          "kind": "feedback"
+        },
+        {
+          "from": "issues",
+          "to": "ai",
+          "label": "统一反馈",
+          "kind": "main"
+        },
+        {
+          "from": "ai",
+          "to": "approve",
+          "label": "修改建议",
+          "kind": "main"
+        }
+      ],
+      "steps": [
+        {
+          "node": "tables",
+          "text": "接口表和寄存器表中发现冲突、缺项或接口问题时，即可反馈。"
+        },
+        {
+          "node": "spec",
+          "text": "设计文档和竞品差异存在歧义时，即可反馈。"
+        },
+        {
+          "node": "plan",
+          "text": "数字架构或验证计划发现问题时，即可反馈。"
+        },
+        {
+          "node": "review",
+          "text": "工程师审查意见和未确认事项反馈给 AI 协助处理。"
+        },
+        {
+          "node": "rtl",
+          "text": "RTL 实现和检查中发现的问题与证据反馈给 AI。"
+        },
+        {
+          "node": "cocotb",
+          "text": "Cocotb 仿真、pytest + pyuvm 回归及结果审查中发现的问题都可反馈。"
+        },
+        {
+          "node": "ai",
+          "text": "AI 分析问题并提出修改建议，再由工程师审查，相关测试按需重跑。"
+        }
+      ],
+      "legend": {
+        "colors": {
+          "blue": "可发起反馈的步骤",
+          "amber": "问题汇总",
+          "violet": "AI 分析",
+          "green": "工程师审查"
+        },
+        "edges": {
+          "feedback": "问题反馈",
+          "main": "分析与处理"
+        }
+      }
+    }
+  ]
+}

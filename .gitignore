@@ -1,0 +1,59 @@
+# OS and editor files
+.DS_Store
+*.swp
+*.swo
+*.bak
+*.bkp
+~$*
+
+# Simulation and other generated runtime artifacts
+**/results/
+**/results.xml
+**/sim_build*/
+**/obj_dir/
+**/build/
+**/__pycache__/
+*.py[cod]
+*.log
+*.vcd
+*.fst
+*.fsdb
+*.vpd
+*.wlf
+*.ucdb
+*.gcda
+*.gcno
+*.o
+*.a
+*.so
+*.dylib
+*.gch
+*.tmp
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.dat
+/doc/outputs/wwd_verification.md
+/doc/inputs/reference/specification/draw.io/TLE9180D-32QK/compare/
+
+# Licensed vendor OTP IP and confidential reference documents
+/doc/inputs/otp/
+/doc/inputs/reference/
+/doc/outputs/TLE9180D_drawio/
+/doc/outputs/AI 在JWQ79825 中使用分享*
+
+# Local credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Chip waveform navigation and temporary run files
+/sim/cocotb/chip/latest
+/sim/cocotb/chip/latest-*
+/sim/cocotb/chip/.chip_wave.lock
+
+# FPGA waveform navigation and temporary run files
+/sim/cocotb/fpga/latest
+/sim/cocotb/fpga/latest-*
+/sim/cocotb/fpga/.fpga_wave.lock

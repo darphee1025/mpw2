@@ -1,0 +1,6 @@
+__pycache__/
+sim_build*/
+results/
+results.xml
+results_wave.xml
+dump.vcd
