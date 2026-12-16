@@ -25,6 +25,7 @@ module gate_path #(
     input  logic                                 ena_i                ,// from input_adapter: external ENA high-active allow
     input  logic                                 inh_n_i              ,// from input_adapter: external INH_N high-active allow
     input  logic                                 soff_n_i             ,// from input_adapter: asynchronous safe-off, low shuts down
+    input  logic                                 dt_bypass_i          ,// user 0x37[0]: external dead-time request
     input  logic [7:0]                           dt_hs_i              ,// from registers 0x0d[7:0] dths: LS-off to HS-on
     input  logic [7:0]                           dt_ls_i              ,// from registers 0x0e[7:0] dtls: HS-off to LS-on
     input  logic                                 input_diag_en_i      ,// from registers 0x01[4] in_diag_act
@@ -46,6 +47,7 @@ module gate_path #(
     output logic [5:0]                           input_pattern_event_o // to monitor_top/Err_indiag[7:2]: one-clock set events
 );
 
+    logic       dt_bypass_q    ;
     logic       path_enable    ;
     logic [2:0] hs_dt_violation;
     logic [2:0] ls_dt_violation;
@@ -55,6 +57,18 @@ module gate_path #(
     // shutdown_all_i is repeated in the per-side matrix for clarity at the
     // system boundary, but is collapsed here to keep the channel logic short.
     assign path_enable = output_stage_en_i & normal_mode_i & ena_i & inh_n_i & soff_n_i & ~shutdown_all_i;
+
+    // Apply a single mode to all six gates. A write during operation
+    // changes only the request, even during a fault or a PWM idle gap.
+    always_ff @(posedge clk_i or negedge rst_n_i) begin
+        if (!rst_n_i) begin
+            dt_bypass_q <= #UDLY 1'b0;
+        end else if (!output_stage_en_i) begin
+            dt_bypass_q <= #UDLY dt_bypass_i;
+        end else begin
+            dt_bypass_q <= #UDLY dt_bypass_q;
+        end
+    end
 
     genvar phase;
     generate
@@ -75,6 +89,7 @@ module gate_path #(
                 .shutdown_ls_i     ( shutdown_ls_i     [phase]        ),
                 .brake_hs_off_i    ( brake_hs_off_i    [phase]        ),
                 .brake_ls_on_i     ( brake_ls_on_i     [phase]        ),
+                .dt_bypass_i       ( dt_bypass_q                      ),
                 .dt_hs_i           ( dt_hs_i                          ),
                 .dt_ls_i           ( dt_ls_i                          ),
                 .gh_o              ( gh_o              [phase]        ),

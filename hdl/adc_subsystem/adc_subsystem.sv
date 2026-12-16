@@ -60,6 +60,7 @@ module adc_subsystem #(
     input  logic                                 dadc_clk            ,// from clock control: DADC clock
     input  logic                                 dadc_clk_n          ,// from clock control: inverted DADC clock
     input  logic                                 dadc_rst_n          ,// from reset control: active-low DADC reset
+    input  logic [11:0]                          dadc_trim_offset_i  ,// checked OTP: 4 bits per channel, DADC1 in [3:0]
     input  logic [2:0]                           i_dadc_init_done    ,// from analog/digital interface: per-channel initialization done
     input  logic [7:0]                           i_dadc_data_out1    ,// from analog/digital interface: DADC1 conversion data
     input  logic [7:0]                           i_dadc_data_out2    ,// from analog/digital interface: DADC2 conversion data
@@ -110,9 +111,9 @@ module adc_subsystem #(
     input  logic                                 i_gl1               ,// from gate path: phase-1 low-side gate state
     input  logic                                 i_gl2               ,// from gate path: phase-2 low-side gate state
     input  logic                                 i_gl3               ,// from gate path: phase-3 low-side gate state
-    input  logic                                 i_pfb_1             ,// from analog/digital interface: phase-1 feedback
-    input  logic                                 i_pfb_2             ,// from analog/digital interface: phase-2 feedback
-    input  logic                                 i_pfb_3             ,// from analog/digital interface: phase-3 feedback
+    input  logic                                 i_pfb_1             ,// user 0x18[0]: phase-1 feedback
+    input  logic                                 i_pfb_2             ,// user 0x18[1]: phase-2 feedback
+    input  logic                                 i_pfb_3             ,// user 0x18[2]: phase-3 feedback
     input  logic                                 st_scd_hs           ,// from self-test: high-side SCD stimulus
     input  logic                                 st_scd_ls           ,// from self-test: low-side SCD stimulus
     input  logic                                 st_hs               ,// from self-test: high-side stimulus
@@ -489,9 +490,11 @@ module adc_subsystem #(
     wire [2:0]      hs_extension   ;
     wire [2:0]      ls_extension   ;
 
+    wire [3:0] trim_offset [0:2];
     genvar i;
     generate
-        for (i = 0; i < 3; i = i + 1) begin
+        for (i = 0; i < 3; i = i + 1) begin : g_dadc
+            assign trim_offset[i] = dadc_trim_offset_i[4*i +: 4];
             hv_adc_top u_hv_adc_top (
                 .rst_n         ( dadc_rst_n                ),//i
                 .clk           ( dadc_clk                  ),//i
@@ -525,7 +528,7 @@ module adc_subsystem #(
                 .self_test_m   ( self_test_m               ),//i      //from fsm
                 .i_gh          ( gh                    [i] ),//i      //from gate path output
                 .i_gl          ( gl                    [i] ),//i      //from gate path output
-                .i_pfb         ( pfb                   [i] ),//i      //from a/d interface
+                .i_pfb         ( pfb                   [i] ),//i      //MPW software feedback
                 .st_scd_hs     ( st_scd_hs                 ),//i      //from self-test
                 .st_scd_ls     ( st_scd_ls                 ),//i      //from self-test
                 .st_hs         ( st_hs                     ),//i      //from self-test
@@ -534,6 +537,9 @@ module adc_subsystem #(
                 .spi_rd_ls_dsm ( spi_rd_ls_dsm         [i] ),//i      //from register logic output , pulse need sync to dadc_clk
                 .spi_rd_hs_rdm ( spi_rd_hs_rdm         [i] ),//i      //from register logic output , pulse need sync to dadc_clk
                 .spi_rd_ls_rdm ( spi_rd_ls_rdm         [i] ),//i      //from register logic output , pulse need sync to dadc_clk
+                .inh_n         ( i_inh_n                   ),
+                .trim_adc_offset ( trim_offset          [i] ),
+                .sd_uv_cb      ( sd_uv_cb                  ),//i
                 .en_conv       ( o_dadc_en_conv        [i] ),//o      //to a/d interface
                 .en_adc        ( o_dadc_en             [i] ),//o       //to a/d interface
                 .reset_z       ( o_dadc_reset_n        [i] ),//o       //to a/d interface

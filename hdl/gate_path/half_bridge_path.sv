@@ -24,6 +24,7 @@ module half_bridge_path #(
     input  logic                                 shutdown_ls_i    ,// planned from fault_manager: low-side shutdown
     input  logic                                 brake_hs_off_i   ,// from brake_ctrl: selected high side forced off
     input  logic                                 brake_ls_on_i    ,// from brake_ctrl: selected low side turn-on request
+    input  logic                                 dt_bypass_i      ,// from gate_path: applied external dead-time mode
     input  logic [7:0]                           dt_hs_i          ,// from registers 0x0d[7:0] dths: LS-off to HS-on
     input  logic [7:0]                           dt_ls_i          ,// from registers 0x0e[7:0] dtls: HS-off to LS-on
     output logic                                 gh_o             ,// to gate_path: final protected high-side command
@@ -37,6 +38,12 @@ module half_bridge_path #(
     output logic                                 ls_dt_violation_o // to gate_path monitor: early LS request level
 );
 
+    logic hs_ready    ;
+    logic ls_ready    ;
+    logic hs_timed    ;
+    logic ls_timed    ;
+    logic hs_candidate;
+    logic ls_candidate;
     logic hs_safe_req ;
     logic ls_safe_req ;
     logic hs_allow    ;
@@ -68,36 +75,49 @@ module half_bridge_path #(
         .shoot_through_o ( shoot_through_o )
     );
 
-    // Dt_hs applies to LS-off -> HS-on. The controller observes final GL,
-    // rather than raw IL, so shutdown and interlock behavior are included.
+    // Capture a superset of actual turn-ons. Using final GH/GL here
+    // would feed the two asynchronous clear paths back into each other.
+    // A reversal before the next clock may conservatively restart both
+    // timers, but no inhibited or conflicting request can set a candidate.
+    assign hs_candidate = hs_allow & hs_safe_req & hs_timed;
+    assign ls_candidate = ls_allow & ls_safe_req & ls_timed;
+
+    // Dt_hs applies to LS-off -> HS-on.
     dead_time_ctrl #(
         .UDLY ( UDLY )
     ) u_dead_time_ctrl_hs (
         .clk_i         ( clk_i         ),
         .rst_n_i       ( rst_n_i       ),
         .enable_i      ( hs_allow      ),
-        .opposite_on_i ( gl_o          ),
+        .opposite_on_i ( ls_candidate  ),
         .dead_time_i   ( dt_hs_i       ),
-        .ready_o       ( hs_dt_ready_o )
+        .timed_o       ( hs_timed      ),
+        .ready_o       ( hs_ready      )
     );
 
-    // Dt_ls applies to HS-off -> LS-on. Observing final GH guarantees that
-    // the low side waits after every real digital high-side turn-off.
+    // Dt_ls applies to HS-off -> LS-on.
     dead_time_ctrl #(
         .UDLY ( UDLY )
     ) u_dead_time_ctrl_ls (
         .clk_i         ( clk_i         ),
         .rst_n_i       ( rst_n_i       ),
         .enable_i      ( ls_allow      ),
-        .opposite_on_i ( gh_o          ),
+        .opposite_on_i ( hs_candidate  ),
         .dead_time_i   ( dt_ls_i       ),
-        .ready_o       ( ls_dt_ready_o )
+        .timed_o       ( ls_timed      ),
+        .ready_o       ( ls_ready      )
     );
+
+    // Only the timing permission is bypassed. Interlock and fault
+    // masks still qualify the final commands. Suppress early-request
+    // events for external timing, but keep double-request diagnostics.
+    assign hs_dt_ready_o = dt_bypass_i | hs_ready;
+    assign ls_dt_ready_o = dt_bypass_i | ls_ready;
 
     // Final fast-path priority is encoded by the AND terms:
     // reset/disable/shutdown -> shoot-through both-off -> dead-time -> on.
     // Removing any request or allow term turns the output off immediately;
-    // only a turn-on depends on the clocked dead-time ready signal.
+    // only internal timing waits for the clocked ready signal.
     assign gh_o = rst_n_i & hs_allow & hs_safe_req & hs_dt_ready_o;
     assign gl_o = rst_n_i & ls_allow & ls_safe_req & ls_dt_ready_o;
 

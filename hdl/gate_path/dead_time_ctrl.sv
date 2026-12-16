@@ -18,8 +18,9 @@ module dead_time_ctrl #(
     input  logic                                 clk_i        ,// from half_bridge_path: 28 MHz dead-time clock
     input  logic                                 rst_n_i      ,// from half_bridge_path: active-low digital reset
     input  logic                                 enable_i     ,// from half_bridge_path: target-side functional allow
-    input  logic                                 opposite_on_i,// from half_bridge_path: final complementary gate level
+    input  logic                                 opposite_on_i,// from half_bridge_path: complementary turn-on candidate
     input  logic [7:0]                           dead_time_i  ,// from registers 0x0d/0x0e: programmed dead-time value
+    output logic                                 timed_o      ,// to half_bridge_path: registered timer permission
     output logic                                 ready_o       // to half_bridge_path fast path: target turn-on ready
 );
 
@@ -30,6 +31,26 @@ module dead_time_ctrl #(
     logic [CNT_WIDTH-1:0] target_cycles ;
     logic [CNT_WIDTH-1:0] wait_cnt      ;
     logic                 wait_done     ;
+    logic                 opposite_off  ;
+    logic                 off_qualified ;
+
+    // Capture even a turn-on entirely between clock edges. The candidate
+    // drives only the asynchronous clear of this two-stage history. Neither
+    // the counter nor its comparator uses the asynchronous gate directly.
+    assign opposite_off = ~opposite_on_i;
+
+    bit_sync #(
+        .SYNC_STAGES ( 2 )
+    ) u_off_history (
+        .clk_i   ( clk_i         ),
+        .rst_ni  ( opposite_off  ),
+        .async_i ( 1'b1          ),
+        .sync_o  ( off_qualified )
+    );
+
+    // Invalidate stale permission immediately. Release requires both the
+    // synchronized off history and a newly completed interval.
+    assign ready_o = off_qualified & timed_o;
 
     // The competitor register range ends at 0xa5. Saturating here prevents
     // an invalid software value from creating an unexpectedly long delay.
@@ -43,23 +64,30 @@ module dead_time_ctrl #(
     // Count target_cycles complete intervals after that sample, not N edges.
     assign wait_done     = (wait_cnt >= target_cycles);
 
+    // The first two off samples are already spent filling u_off_history.
+    // While it is clear, clamp the count at two. Advance from zero by one
+    // on enable so a late enable still starts its own full interval.
     always_ff @(posedge clk_i or negedge rst_n_i) begin
         if (!rst_n_i) begin
-            // Reset is fail-safe: target-side turn-on is not ready.
             wait_cnt <= #UDLY '0;
-            ready_o  <= #UDLY 1'b0;
-        end else if (!enable_i || opposite_on_i) begin
-            // Disable or complementary-side on restarts the full dead-time.
-            // This also guarantees a fresh delay after shutdown release.
+        end else if (!enable_i) begin
             wait_cnt <= #UDLY '0;
-            ready_o  <= #UDLY 1'b0;
-        end else if (!ready_o) begin
-            if (wait_done) begin
-                // Once ready, remain ready until disable or opposite turn-on.
-                ready_o <= #UDLY 1'b1;
-            end else begin
-                wait_cnt <= #UDLY wait_cnt + 1'b1;
-            end
+        end else if (!off_qualified) begin
+            wait_cnt <= #UDLY (wait_cnt == '0) ? 9'd1 : 9'd2;
+        end else if (!timed_o && !wait_done) begin
+            wait_cnt <= #UDLY wait_cnt + 1'b1;
+        end else begin
+            wait_cnt <= #UDLY wait_cnt;
+        end
+    end
+
+    always_ff @(posedge clk_i or negedge rst_n_i) begin
+        if (!rst_n_i) begin
+            timed_o <= #UDLY 1'b0;
+        end else if (!enable_i || !off_qualified) begin
+            timed_o <= #UDLY 1'b0;
+        end else begin
+            timed_o <= #UDLY timed_o | wait_done;
         end
     end
 

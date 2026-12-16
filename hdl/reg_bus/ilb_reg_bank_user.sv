@@ -28,6 +28,7 @@ module ilb_reg_bank_user #(
     output logic            [7:0]  dadc_comp_vth2    , // 0x15 : RMW : 8'b00000000
     output logic            [7:0]  dadc_comp_vth1    , // 0x16 : RMW : 8'b00000000
     output logic            [7:0]  dadc_comp_vth0    , // 0x17 : RMW : 8'b00000000
+    output logic            [2:0]  dadc_pfb          , // 0x18 : RMW : 3'b000
     output logic            [7:0]  scan_fast_out     , // 0x20 : RW  : 8'b11111111
     output logic            [7:0]  pll_bypass_out    , // 0x21 : RW  : 8'b11111111
     output logic            [7:0]  scan_mode_out     , // 0x22 : RW  : 8'b00000000
@@ -58,6 +59,8 @@ module ilb_reg_bank_user #(
     output logic                   wwd_always_open   , // 0x36 : RW  : 1'b0
     output logic                   osc_check_en      , // 0x36 : RWC : 1'b0
     input  logic                   osc_check_en_clr  , // 0x36 : RWC : 1'b0
+    output logic                   gate_path_en      , // 0x37 : RW  : 1'b0
+    output logic                   dt_bypass         , // 0x37 : RW  : 1'b0
     input  logic                   lbist_done        , // 0x40 : R   : 1'b0
     input  logic                   abist_done        , // 0x40 : R   : 1'b0
     input  logic            [1:0]  lbist_status      , // 0x40 : R   : 2'b00
@@ -110,6 +113,7 @@ localparam logic [7:0] ADDR_DADC_CTRL2       = 8'h14;
 localparam logic [7:0] ADDR_DADC_CTRL3       = 8'h15;
 localparam logic [7:0] ADDR_DADC_CTRL4       = 8'h16;
 localparam logic [7:0] ADDR_DADC_CTRL5       = 8'h17;
+localparam logic [7:0] ADDR_DADC_CTRL6       = 8'h18;
 localparam logic [7:0] ADDR_SCAN_FAST_OUT    = 8'h20;
 localparam logic [7:0] ADDR_PLL_BYPASS_OUT   = 8'h21;
 localparam logic [7:0] ADDR_SCAN_MODE_OUT    = 8'h22;
@@ -132,6 +136,7 @@ localparam logic [7:0] ADDR_ANA_TEST_RD3     = 8'h33;
 localparam logic [7:0] ADDR_ANA_TEST_RD4     = 8'h34;
 localparam logic [7:0] ADDR_USER_SYS_CTRL0   = 8'h35;
 localparam logic [7:0] ADDR_USER_SYS_CTRL1   = 8'h36;
+localparam logic [7:0] ADDR_GATE_PATH_CTRL   = 8'h37;
 localparam logic [7:0] ADDR_BIST_STATUS      = 8'h40;
 localparam logic [7:0] ADDR_ADC_BYPASS_CTRL  = 8'h41;
 localparam logic [7:0] ADDR_VS_ADC_OUT       = 8'h50;
@@ -159,6 +164,7 @@ wire [7:0] dadc_ctrl2_reg      ; // 0x14
 wire [7:0] dadc_ctrl3_reg      ; // 0x15
 wire [7:0] dadc_ctrl4_reg      ; // 0x16
 wire [7:0] dadc_ctrl5_reg      ; // 0x17
+wire [7:0] dadc_ctrl6_reg      ; // 0x18
 wire [7:0] scan_fast_out_reg   ; // 0x20
 wire [7:0] pll_bypass_out_reg  ; // 0x21
 wire [7:0] scan_mode_out_reg   ; // 0x22
@@ -181,6 +187,7 @@ wire [7:0] ana_test_rd3_reg    ; // 0x33
 wire [7:0] ana_test_rd4_reg    ; // 0x34
 wire [7:0] user_sys_ctrl0_reg  ; // 0x35
 wire [7:0] user_sys_ctrl1_reg  ; // 0x36
+wire [7:0] gate_path_ctrl_reg  ; // 0x37
 wire [7:0] bist_status_reg     ; // 0x40
 wire [7:0] adc_bypass_ctrl_reg ; // 0x41
 wire [7:0] vs_adc_out_reg      ; // 0x50
@@ -208,6 +215,7 @@ wire dadc_ctrl2_wr        = (wr_addr == ADDR_DADC_CTRL2      ) && wr_en;
 wire dadc_ctrl3_wr        = (wr_addr == ADDR_DADC_CTRL3      ) && wr_en;
 wire dadc_ctrl4_wr        = (wr_addr == ADDR_DADC_CTRL4      ) && wr_en;
 wire dadc_ctrl5_wr        = (wr_addr == ADDR_DADC_CTRL5      ) && wr_en;
+wire dadc_ctrl6_wr        = (wr_addr == ADDR_DADC_CTRL6      ) && wr_en;
 wire scan_fast_out_wr     = (wr_addr == ADDR_SCAN_FAST_OUT   ) && wr_en;
 wire pll_bypass_out_wr    = (wr_addr == ADDR_PLL_BYPASS_OUT  ) && wr_en;
 wire scan_mode_out_wr     = (wr_addr == ADDR_SCAN_MODE_OUT   ) && wr_en;
@@ -225,6 +233,7 @@ wire ana_test8_wr         = (wr_addr == ADDR_ANA_TEST8       ) && wr_en;
 wire ana_test9_wr         = (wr_addr == ADDR_ANA_TEST9       ) && wr_en;
 wire user_sys_ctrl0_wr    = (wr_addr == ADDR_USER_SYS_CTRL0  ) && wr_en;
 wire user_sys_ctrl1_wr    = (wr_addr == ADDR_USER_SYS_CTRL1  ) && wr_en;
+wire gate_path_ctrl_wr    = (wr_addr == ADDR_GATE_PATH_CTRL  ) && wr_en;
 wire adc_bypass_ctrl_wr   = (wr_addr == ADDR_ADC_BYPASS_CTRL ) && wr_en;
 wire page0_en_wr          = (wr_addr == ADDR_PAGE0_EN        ) && wr_en;
 
@@ -427,6 +436,19 @@ always_ff @(posedge clk_i or negedge rst_n_i) begin : H17_DADC_CTRL5XDADC_COMP_V
         dadc_comp_vth0 <= #UDLY 8'b00000000;
     else if (dadc_ctrl5_wr)
         dadc_comp_vth0 <= #UDLY wr_data[7:0];
+end
+
+
+////////////// dadc_ctrl6 register block (0x18) ///////////////
+// dadc_ctrl6 [7:3] reserved, reset 5'b00000
+/* type: RMW; addr: 0x18; bitposition: 0; size: 3
+MPW software feedback. Bits 0, 1, 2 drive i_pfb_1, i_pfb_2, i_pfb_3 respectively.
+*/
+always_ff @(posedge clk_i or negedge rst_n_i) begin : H18_DADC_CTRL6XDADC_PFB
+    if (!rst_n_i)
+        dadc_pfb <= #UDLY 3'b000;
+    else if (dadc_ctrl6_wr)
+        dadc_pfb <= #UDLY wr_data[2:0];
 end
 
 
@@ -730,6 +752,31 @@ always_ff @(posedge clk_i or negedge rst_n_i) begin : H36_USER_SYS_CTRL1XOSC_CHE
 end
 
 
+////////////// gate_path_ctrl register block (0x37) ///////////////
+// gate_path_ctrl [7:2] reserved, reset 6'b000000
+/* type: RW; addr: 0x37; bitposition: 1; size: 1
+0: disable all six gate outputs (reset). 1: allow external IH_N/IL control subject to interlock, half-bridge enable and shutdown.
+Scan and LBIST inhibit outputs. Set dt_bypass with gate_path_en=0 before enabling.
+*/
+always_ff @(posedge clk_i or negedge rst_n_i) begin : H37_GATE_PATH_CTRLXGATE_PATH_EN
+    if (!rst_n_i)
+        gate_path_en <= #UDLY 1'b0;
+    else if (gate_path_ctrl_wr)
+        gate_path_en <= #UDLY wr_data[1];
+end
+
+/* type: RW; addr: 0x37; bitposition: 0; size: 1
+0: internal dead time (reset). 1: external timing, all six outputs. Interlock and protections remain active.
+Readback is the request. Sampled on clk28m while output_stage_en_i is low.
+*/
+always_ff @(posedge clk_i or negedge rst_n_i) begin : H37_GATE_PATH_CTRLXDT_BYPASS
+    if (!rst_n_i)
+        dt_bypass <= #UDLY 1'b0;
+    else if (gate_path_ctrl_wr)
+        dt_bypass <= #UDLY wr_data[0];
+end
+
+
 ////////////// bist_status register block (0x40) ///////////////
 /* type: R; addr: 0x40; bitposition: 7; size: 1
 */
@@ -872,6 +919,8 @@ assign dadc_ctrl2_reg[0]         = dadc_comp_mode0         ; // 0x14
 assign dadc_ctrl3_reg[7:0]       = dadc_comp_vth2          ; // 0x15
 assign dadc_ctrl4_reg[7:0]       = dadc_comp_vth1          ; // 0x16
 assign dadc_ctrl5_reg[7:0]       = dadc_comp_vth0          ; // 0x17
+assign dadc_ctrl6_reg[7:3]       = 5'b00000                ; // 0x18
+assign dadc_ctrl6_reg[2:0]       = dadc_pfb                ; // 0x18
 assign scan_fast_out_reg[7:0]    = scan_fast_out           ; // 0x20
 assign pll_bypass_out_reg[7:0]   = pll_bypass_out          ; // 0x21
 assign scan_mode_out_reg[7:0]    = scan_mode_out           ; // 0x22
@@ -901,6 +950,9 @@ assign user_sys_ctrl1_reg[7:3]   = 5'b00000                ; // 0x36
 assign user_sys_ctrl1_reg[2]     = currupt_en              ; // 0x36
 assign user_sys_ctrl1_reg[1]     = wwd_always_open         ; // 0x36
 assign user_sys_ctrl1_reg[0]     = osc_check_en            ; // 0x36
+assign gate_path_ctrl_reg[7:2]   = 6'b000000               ; // 0x37
+assign gate_path_ctrl_reg[1]     = gate_path_en            ; // 0x37
+assign gate_path_ctrl_reg[0]     = dt_bypass               ; // 0x37
 assign bist_status_reg[7]        = lbist_done_ro           ; // 0x40
 assign bist_status_reg[6]        = abist_done_ro           ; // 0x40
 assign bist_status_reg[5:4]      = lbist_status_ro         ; // 0x40
@@ -948,6 +1000,7 @@ always_comb begin
         ADDR_DADC_CTRL3       : read_data = dadc_ctrl3_reg;
         ADDR_DADC_CTRL4       : read_data = dadc_ctrl4_reg;
         ADDR_DADC_CTRL5       : read_data = dadc_ctrl5_reg;
+        ADDR_DADC_CTRL6       : read_data = dadc_ctrl6_reg;
         ADDR_SCAN_FAST_OUT    : read_data = scan_fast_out_reg;
         ADDR_PLL_BYPASS_OUT   : read_data = pll_bypass_out_reg;
         ADDR_SCAN_MODE_OUT    : read_data = scan_mode_out_reg;
@@ -970,6 +1023,7 @@ always_comb begin
         ADDR_ANA_TEST_RD4     : read_data = ana_test_rd4_reg;
         ADDR_USER_SYS_CTRL0   : read_data = user_sys_ctrl0_reg;
         ADDR_USER_SYS_CTRL1   : read_data = user_sys_ctrl1_reg;
+        ADDR_GATE_PATH_CTRL   : read_data = gate_path_ctrl_reg;
         ADDR_BIST_STATUS      : read_data = bist_status_reg;
         ADDR_ADC_BYPASS_CTRL  : read_data = adc_bypass_ctrl_reg;
         ADDR_VS_ADC_OUT       : read_data = vs_adc_out_reg;

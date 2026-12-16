@@ -294,7 +294,6 @@ module ilb_reg_bank_79803 #(
 
 // Internal field declarations
 logic [7:0]      crc;
-logic [1:0]      fm_6_rsc_7_6;
 logic            int12_rc;
 logic            ext_rc;
 logic            outp_rc;
@@ -395,6 +394,7 @@ wire        rd_en   = reg_bus.reg_ready && !reg_bus.reg_error && !reg_bus.reg_wr
 assign reg_bus.reg_ready = reg_bus.reg_req   && reg_bus.reg_sel;
 assign reg_bus.reg_error = reg_bus.reg_ready && !addr_hit;
 
+// MPW has no configuration FSM. RMW fields use RW writes and conf_m is status only.
 // Register addresses
 localparam logic [7:0] ADDR_CONF_SIG    = 8'h00;
 localparam logic [7:0] ADDR_CONF_GEN_1  = 8'h01;
@@ -640,7 +640,7 @@ CRC8 Signature Byte:
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H00_CONF_SIGXCRC
     if (!rst_n_i)
         crc <= #UDLY 8'b10111010;
-    else if (conf_sig_wr && conf_m)
+    else if (conf_sig_wr)
         crc <= #UDLY wr_data[7:0];
 end
 
@@ -660,7 +660,7 @@ Overtemperature Detection Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H01_CONF_GEN_1XTL_OT_W
     if (!rst_n_i)
         tl_ot_w <= #UDLY 3'b100;
-    else if (conf_gen_1_wr && conf_m)
+    else if (conf_gen_1_wr)
         tl_ot_w <= #UDLY wr_data[7:5];
 end
 
@@ -672,7 +672,7 @@ Input Pattern Supervision
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H01_CONF_GEN_1XIN_DIAG_ACT
     if (!rst_n_i)
         in_diag_act <= #UDLY 1'b0;
-    else if (conf_gen_1_wr && conf_m)
+    else if (conf_gen_1_wr)
         in_diag_act <= #UDLY wr_data[4];
 end
 
@@ -684,7 +684,7 @@ SPI Window Watchdog
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H01_CONF_GEN_1XSPI_WWD_ACT
     if (!rst_n_i)
         spi_wwd_act <= #UDLY 1'b0;
-    else if (conf_gen_1_wr && conf_m)
+    else if (conf_gen_1_wr)
         spi_wwd_act <= #UDLY wr_data[3];
 end
 
@@ -696,7 +696,7 @@ Limp Home Mode Activation
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H01_CONF_GEN_1XLIMP_ACT
     if (!rst_n_i)
         limp_act <= #UDLY 1'b0;
-    else if (conf_gen_1_wr && conf_m)
+    else if (conf_gen_1_wr)
         limp_act <= #UDLY wr_data[2];
 end
 
@@ -708,7 +708,7 @@ VCC Supervision
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H01_CONF_GEN_1XVCC_SUP_OFF
     if (!rst_n_i)
         vcc_sup_off <= #UDLY 1'b0;
-    else if (conf_gen_1_wr && conf_m)
+    else if (conf_gen_1_wr)
         vcc_sup_off <= #UDLY wr_data[1];
 end
 
@@ -720,7 +720,7 @@ VCC Monitoring Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H01_CONF_GEN_1XVCC_SELECT
     if (!rst_n_i)
         vcc_select <= #UDLY 1'b0;
-    else if (conf_gen_1_wr && conf_m)
+    else if (conf_gen_1_wr)
         vcc_select <= #UDLY wr_data[0];
 end
 
@@ -734,7 +734,7 @@ Threshold Level Overcurrent Detection Current Sense  Amplifiers
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H02_CONF_GEN_2XTL_OC_OP
     if (!rst_n_i)
         tl_oc_op <= #UDLY 1'b0;
-    else if (conf_gen_2_wr && conf_m)
+    else if (conf_gen_2_wr)
         tl_oc_op <= #UDLY wr_data[7];
 end
 
@@ -746,7 +746,7 @@ Disable Overvoltage Detection of High-side Buffer Capacitors
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H02_CONF_GEN_2XDIS_OV_BH
     if (!rst_n_i)
         dis_ov_bh <= #UDLY 1'b0;
-    else if (conf_gen_2_wr && conf_m)
+    else if (conf_gen_2_wr)
         dis_ov_bh <= #UDLY wr_data[6];
 end
 
@@ -758,7 +758,7 @@ Disable Load Dump Overvoltage Detection at pin VDHP
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H02_CONF_GEN_2XDIS_OV_LD_VDH
     if (!rst_n_i)
         dis_ov_ld_vdh <= #UDLY 1'b0;
-    else if (conf_gen_2_wr && conf_m)
+    else if (conf_gen_2_wr)
         dis_ov_ld_vdh <= #UDLY wr_data[5];
 end
 
@@ -770,7 +770,7 @@ Disable Shutdown at VDHP
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H02_CONF_GEN_2XDIS_SD_VDH
     if (!rst_n_i)
         dis_sd_vdh <= #UDLY 1'b0;
-    else if (conf_gen_2_wr && conf_m)
+    else if (conf_gen_2_wr)
         dis_sd_vdh <= #UDLY wr_data[4];
 end
 
@@ -782,7 +782,7 @@ Enable 3 VDHx sense pins
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H02_CONF_GEN_2XEN_VDH3
     if (!rst_n_i)
         en_vdh3 <= #UDLY 1'b0;
-    else if (conf_gen_2_wr && conf_m)
+    else if (conf_gen_2_wr)
         en_vdh3 <= #UDLY wr_data[3];
 end
 
@@ -794,7 +794,7 @@ Enable Current Sense Amplifier 3
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H02_CONF_GEN_2XEN_OP3
     if (!rst_n_i)
         en_op3 <= #UDLY 1'b0;
-    else if (conf_gen_2_wr && conf_m)
+    else if (conf_gen_2_wr)
         en_op3 <= #UDLY wr_data[2];
 end
 
@@ -806,7 +806,7 @@ Enable Current Sense Amplifier 2
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H02_CONF_GEN_2XEN_OP2
     if (!rst_n_i)
         en_op2 <= #UDLY 1'b1;
-    else if (conf_gen_2_wr && conf_m)
+    else if (conf_gen_2_wr)
         en_op2 <= #UDLY wr_data[1];
 end
 
@@ -818,7 +818,7 @@ Enable Current Sense Amplifier 1 and Reference Output
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H02_CONF_GEN_2XEN_OP1
     if (!rst_n_i)
         en_op1 <= #UDLY 1'b1;
-    else if (conf_gen_2_wr && conf_m)
+    else if (conf_gen_2_wr)
         en_op1 <= #UDLY wr_data[0];
 end
 
@@ -833,7 +833,7 @@ Enable ART pin
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H03_CONF_GEN_3XEN_ART
     if (!rst_n_i)
         en_art <= #UDLY 1'b0;
-    else if (conf_gen_3_wr && conf_m)
+    else if (conf_gen_3_wr)
         en_art <= #UDLY wr_data[6];
 end
 
@@ -851,7 +851,7 @@ Timing Activation of Active Phase Cut Off (APC)
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H03_CONF_GEN_3XAPC_TACT
     if (!rst_n_i)
         apc_tact <= #UDLY 3'b011;
-    else if (conf_gen_3_wr && conf_m)
+    else if (conf_gen_3_wr)
         apc_tact <= #UDLY wr_data[5:3];
 end
 
@@ -865,7 +865,7 @@ Active Phase Cut Off (APC) Output Signal Configuration
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H03_CONF_GEN_3XAPC_CONF
     if (!rst_n_i)
         apc_conf <= #UDLY 2'b10;
-    else if (conf_gen_3_wr && conf_m)
+    else if (conf_gen_3_wr)
         apc_conf <= #UDLY wr_data[2:1];
 end
 
@@ -878,7 +878,7 @@ with auto restart
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H03_CONF_GEN_3XART_SCD
     if (!rst_n_i)
         art_scd <= #UDLY 1'b0;
-    else if (conf_gen_3_wr && conf_m)
+    else if (conf_gen_3_wr)
         art_scd <= #UDLY wr_data[0];
 end
 
@@ -899,7 +899,7 @@ Loop Counter of Window Watchdog (increment 2; decrement
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H04_CONF_WWDXWWD_COUNT
     if (!rst_n_i)
         wwd_count <= #UDLY 3'b010;
-    else if (conf_wwd_wr && conf_m)
+    else if (conf_wwd_wr)
         wwd_count <= #UDLY wr_data[7:5];
 end
 
@@ -917,7 +917,7 @@ Ratio between Locked and Evaluation Window
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H04_CONF_WWDXWWD_RATIO
     if (!rst_n_i)
         wwd_ratio <= #UDLY 3'b101;
-    else if (conf_wwd_wr && conf_m)
+    else if (conf_wwd_wr)
         wwd_ratio <= #UDLY wr_data[4:2];
 end
 
@@ -931,7 +931,7 @@ Period of Window Watchdog
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H04_CONF_WWDXWWD_TP
     if (!rst_n_i)
         wwd_tp <= #UDLY 2'b10;
-    else if (conf_wwd_wr && conf_m)
+    else if (conf_wwd_wr)
         wwd_tp <= #UDLY wr_data[1:0];
 end
 
@@ -959,7 +959,7 @@ Vs Overvoltage Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H05_TL_VSXTL_OV_VS
     if (!rst_n_i)
         tl_ov_vs <= #UDLY 4'b0000;
-    else if (tl_vs_wr && conf_m)
+    else if (tl_vs_wr)
         tl_ov_vs <= #UDLY wr_data[7:4];
 end
 
@@ -985,7 +985,7 @@ Vs Undervoltage Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H05_TL_VSXTL_UV_VS
     if (!rst_n_i)
         tl_uv_vs <= #UDLY 4'b0111;
-    else if (tl_vs_wr && conf_m)
+    else if (tl_vs_wr)
         tl_uv_vs <= #UDLY wr_data[3:0];
 end
 
@@ -1013,7 +1013,7 @@ VDHP Overvoltage Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H06_TL_VDHXTL_OV_VDH
     if (!rst_n_i)
         tl_ov_vdh <= #UDLY 4'b1010;
-    else if (tl_vdh_wr && conf_m)
+    else if (tl_vdh_wr)
         tl_ov_vdh <= #UDLY wr_data[7:4];
 end
 
@@ -1039,7 +1039,7 @@ VDHP Undervoltage Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H06_TL_VDHXTL_UV_VDH
     if (!rst_n_i)
         tl_uv_vdh <= #UDLY 4'b0000;
-    else if (tl_vdh_wr && conf_m)
+    else if (tl_vdh_wr)
         tl_uv_vdh <= #UDLY wr_data[3:0];
 end
 
@@ -1067,7 +1067,7 @@ CB Undervoltage Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H07_TL_CBVCCXTL_UV_CB
     if (!rst_n_i)
         tl_uv_cb <= #UDLY 4'b1001;
-    else if (tl_cbvcc_wr && conf_m)
+    else if (tl_cbvcc_wr)
         tl_uv_cb <= #UDLY wr_data[7:4];
 end
 
@@ -1081,7 +1081,7 @@ VCC Overvoltage Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H07_TL_CBVCCXTL_OV_VCC
     if (!rst_n_i)
         tl_ov_vcc <= #UDLY 2'b01;
-    else if (tl_cbvcc_wr && conf_m)
+    else if (tl_cbvcc_wr)
         tl_ov_vcc <= #UDLY wr_data[3:2];
 end
 
@@ -1095,7 +1095,7 @@ VCC Undervoltage Threshold
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H07_TL_CBVCCXTL_UV_VCC
     if (!rst_n_i)
         tl_uv_vcc <= #UDLY 2'b01;
-    else if (tl_cbvcc_wr && conf_m)
+    else if (tl_cbvcc_wr)
         tl_uv_vcc <= #UDLY wr_data[1:0];
 end
 
@@ -1111,7 +1111,7 @@ CB Undervoltage Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H08_FM_1XFM_UV_CB
     if (!rst_n_i)
         fm_uv_cb <= #UDLY 2'b00;
-    else if (fm_1_wr && conf_m)
+    else if (fm_1_wr)
         fm_uv_cb <= #UDLY wr_data[7:6];
 end
 
@@ -1124,7 +1124,7 @@ Overload Charge Pump 2 Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H08_FM_1XFM_CP2_OFF
     if (!rst_n_i)
         fm_cp2_off <= #UDLY 1'b1;
-    else if (fm_1_wr && conf_m)
+    else if (fm_1_wr)
         fm_cp2_off <= #UDLY wr_data[4];
 end
 
@@ -1139,7 +1139,7 @@ Undervoltage High-side Buffer Capacitor Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H08_FM_1XFM_UV_BS
     if (!rst_n_i)
         fm_uv_bs <= #UDLY 2'b00;
-    else if (fm_1_wr && conf_m)
+    else if (fm_1_wr)
         fm_uv_bs <= #UDLY wr_data[1:0];
 end
 
@@ -1157,7 +1157,7 @@ Time-out
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H09_FM_2XFM_ACT_APC
     if (!rst_n_i)
         fm_act_apc <= #UDLY 2'b01;
-    else if (fm_2_wr && conf_m)
+    else if (fm_2_wr)
         fm_act_apc <= #UDLY wr_data[7:6];
 end
 
@@ -1171,7 +1171,7 @@ SPI Window Watchdog Time-out Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H09_FM_2XFM_SPI_WWD
     if (!rst_n_i)
         fm_spi_wwd <= #UDLY 2'b11;
-    else if (fm_2_wr && conf_m)
+    else if (fm_2_wr)
         fm_spi_wwd <= #UDLY wr_data[5:4];
 end
 
@@ -1186,7 +1186,7 @@ Overtemperature Detection Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H09_FM_2XFM_OT_W
     if (!rst_n_i)
         fm_ot_w <= #UDLY 2'b00;
-    else if (fm_2_wr && conf_m)
+    else if (fm_2_wr)
         fm_ot_w <= #UDLY wr_data[1:0];
 end
 
@@ -1203,7 +1203,7 @@ Vs Undervoltage Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0A_FM_3XFM_UV_VS
     if (!rst_n_i)
         fm_uv_vs <= #UDLY 2'b01;
-    else if (fm_3_wr && conf_m)
+    else if (fm_3_wr)
         fm_uv_vs <= #UDLY wr_data[5:4];
 end
 
@@ -1217,7 +1217,7 @@ VDHP Undervoltage Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0A_FM_3XFM_UV_VDH
     if (!rst_n_i)
         fm_uv_vdh <= #UDLY 2'b00;
-    else if (fm_3_wr && conf_m)
+    else if (fm_3_wr)
         fm_uv_vdh <= #UDLY wr_data[3:2];
 end
 
@@ -1231,7 +1231,7 @@ VCC Undervoltage Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0A_FM_3XFM_UV_VCC
     if (!rst_n_i)
         fm_uv_vcc <= #UDLY 2'b00;
-    else if (fm_3_wr && conf_m)
+    else if (fm_3_wr)
         fm_uv_vcc <= #UDLY wr_data[1:0];
 end
 
@@ -1248,7 +1248,7 @@ Vs Overvoltage Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0B_FM_4XFM_OV_VS
     if (!rst_n_i)
         fm_ov_vs <= #UDLY 2'b01;
-    else if (fm_4_wr && conf_m)
+    else if (fm_4_wr)
         fm_ov_vs <= #UDLY wr_data[6:5];
 end
 
@@ -1266,7 +1266,7 @@ VDHP Overvoltage Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0B_FM_4XFM_OV_VDH
     if (!rst_n_i)
         fm_ov_vdh <= #UDLY 3'b000;
-    else if (fm_4_wr && conf_m)
+    else if (fm_4_wr)
         fm_ov_vdh <= #UDLY wr_data[4:2];
 end
 
@@ -1280,7 +1280,7 @@ VCC Overvoltage Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0B_FM_4XFM_OV_VCC
     if (!rst_n_i)
         fm_ov_vcc <= #UDLY 2'b00;
-    else if (fm_4_wr && conf_m)
+    else if (fm_4_wr)
         fm_ov_vcc <= #UDLY wr_data[1:0];
 end
 
@@ -1300,7 +1300,7 @@ Short Circuit Detection Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0C_FM_5XFM_SCD
     if (!rst_n_i)
         fm_scd <= #UDLY 3'b011;
-    else if (fm_5_wr && conf_m)
+    else if (fm_5_wr)
         fm_scd <= #UDLY wr_data[7:5];
 end
 
@@ -1312,7 +1312,7 @@ Digital Output Pin Overload Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0C_FM_5XFM_OUTP_OL
     if (!rst_n_i)
         fm_outp_ol <= #UDLY 1'b0;
-    else if (fm_5_wr && conf_m)
+    else if (fm_5_wr)
         fm_outp_ol <= #UDLY wr_data[4];
 end
 
@@ -1326,7 +1326,7 @@ Output Stage Feedback Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0C_FM_5XFM_OSFB
     if (!rst_n_i)
         fm_osfb <= #UDLY 2'b00;
-    else if (fm_5_wr && conf_m)
+    else if (fm_5_wr)
         fm_osfb <= #UDLY wr_data[3:2];
 end
 
@@ -1340,7 +1340,7 @@ Input Pattern Supervision Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0C_FM_5XFM_IN_DIAG
     if (!rst_n_i)
         fm_in_diag <= #UDLY 2'b00;
-    else if (fm_5_wr && conf_m)
+    else if (fm_5_wr)
         fm_in_diag <= #UDLY wr_data[1:0];
 end
 
@@ -1356,7 +1356,7 @@ Dead time for high-side output stages
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0D_DT_HSXDTHS
     if (!rst_n_i)
         dths <= #UDLY 8'b00001110;
-    else if (dt_hs_wr && conf_m)
+    else if (dt_hs_wr)
         dths <= #UDLY wr_data[7:0];
 end
 
@@ -1372,7 +1372,7 @@ Dead time for low-side output stages
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0E_DT_LSXDTLS
     if (!rst_n_i)
         dtls <= #UDLY 8'b00001110;
-    else if (dt_ls_wr && conf_m)
+    else if (dt_ls_wr)
         dtls <= #UDLY wr_data[7:0];
 end
 
@@ -1388,7 +1388,7 @@ High-side Buffer Capacitor Undervoltage Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0F_FT_1XF_UV_BS
     if (!rst_n_i)
         f_uv_bs <= #UDLY 2'b10;
-    else if (ft_1_wr && conf_m)
+    else if (ft_1_wr)
         f_uv_bs <= #UDLY wr_data[7:6];
 end
 
@@ -1402,7 +1402,7 @@ CB Undervoltage Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0F_FT_1XF_UV_CB
     if (!rst_n_i)
         f_uv_cb <= #UDLY 2'b00;
-    else if (ft_1_wr && conf_m)
+    else if (ft_1_wr)
         f_uv_cb <= #UDLY wr_data[5:4];
 end
 
@@ -1416,7 +1416,7 @@ VDHP Undervoltage Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0F_FT_1XF_UV_VDH
     if (!rst_n_i)
         f_uv_vdh <= #UDLY 2'b01;
-    else if (ft_1_wr && conf_m)
+    else if (ft_1_wr)
         f_uv_vdh <= #UDLY wr_data[3:2];
 end
 
@@ -1430,7 +1430,7 @@ Vs Undervoltage Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H0F_FT_1XF_UV_VS
     if (!rst_n_i)
         f_uv_vs <= #UDLY 2'b01;
-    else if (ft_1_wr && conf_m)
+    else if (ft_1_wr)
         f_uv_vs <= #UDLY wr_data[1:0];
 end
 
@@ -1446,7 +1446,7 @@ VCC Undervoltage Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H10_FT_2XF_UV_VCC
     if (!rst_n_i)
         f_uv_vcc <= #UDLY 2'b01;
-    else if (ft_2_wr && conf_m)
+    else if (ft_2_wr)
         f_uv_vcc <= #UDLY wr_data[7:6];
 end
 
@@ -1460,7 +1460,7 @@ VCC Overvoltage Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H10_FT_2XF_OV_VCC
     if (!rst_n_i)
         f_ov_vcc <= #UDLY 2'b01;
-    else if (ft_2_wr && conf_m)
+    else if (ft_2_wr)
         f_ov_vcc <= #UDLY wr_data[5:4];
 end
 
@@ -1474,7 +1474,7 @@ VDHP Overvoltage Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H10_FT_2XF_OV_VDH
     if (!rst_n_i)
         f_ov_vdh <= #UDLY 2'b00;
-    else if (ft_2_wr && conf_m)
+    else if (ft_2_wr)
         f_ov_vdh <= #UDLY wr_data[3:2];
 end
 
@@ -1488,7 +1488,7 @@ Vs Overvoltage Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H10_FT_2XF_OV_VS
     if (!rst_n_i)
         f_ov_vs <= #UDLY 2'b00;
-    else if (ft_2_wr && conf_m)
+    else if (ft_2_wr)
         f_ov_vs <= #UDLY wr_data[1:0];
 end
 
@@ -1502,7 +1502,7 @@ Overtemperature Shutdown Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H11_FT_3XF_OT_SD
     if (!rst_n_i)
         f_ot_sd <= #UDLY 1'b0;
-    else if (ft_3_wr && conf_m)
+    else if (ft_3_wr)
         f_ot_sd <= #UDLY wr_data[7];
 end
 
@@ -1516,7 +1516,7 @@ Overtemperature Detection Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H11_FT_3XF_OT_W
     if (!rst_n_i)
         f_ot_w <= #UDLY 2'b00;
-    else if (ft_3_wr && conf_m)
+    else if (ft_3_wr)
         f_ot_w <= #UDLY wr_data[6:5];
 end
 
@@ -1534,7 +1534,7 @@ Short Circuit Detection Blanking Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H11_FT_3XF_BL_SCD
     if (!rst_n_i)
         f_bl_scd <= #UDLY 3'b011;
-    else if (ft_3_wr && conf_m)
+    else if (ft_3_wr)
         f_bl_scd <= #UDLY wr_data[4:2];
 end
 
@@ -1548,7 +1548,7 @@ Short Circuit Detection Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H11_FT_3XF_FI_SCD
     if (!rst_n_i)
         f_fi_scd <= #UDLY 2'b10;
-    else if (ft_3_wr && conf_m)
+    else if (ft_3_wr)
         f_fi_scd <= #UDLY wr_data[1:0];
 end
 
@@ -1565,23 +1565,13 @@ Current Sense Amplifier Overcurrent Filter Time
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H12_FT_4XF_OC_OP
     if (!rst_n_i)
         f_oc_op <= #UDLY 2'b10;
-    else if (ft_4_wr && conf_m)
+    else if (ft_4_wr)
         f_oc_op <= #UDLY wr_data[1:0];
 end
 
 
 ////////////// fm_6 register block (0x13) ///////////////
-/* type: RMW; addr: 0x13; bitposition: 6; size: 2
-Reserved
-00B , default value. do not change.
-*/
-always_ff @(posedge clk_i or negedge rst_n_i) begin : H13_FM_6XFM_6_RSC_7_6
-    if (!rst_n_i)
-        fm_6_rsc_7_6 <= #UDLY 2'b00;
-    else if (fm_6_wr && conf_m)
-        fm_6_rsc_7_6 <= #UDLY wr_data[7:6];
-end
-
+// fm_6 [7:6] reserved, reset 2'b00
 /* type: RMW; addr: 0x13; bitposition: 4; size: 2
 Current Sense Amplifier 3 Overcurrent Failure Behavior
 11B , LE - Latched Error
@@ -1592,7 +1582,7 @@ Current Sense Amplifier 3 Overcurrent Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H13_FM_6XFM_OC_OP3
     if (!rst_n_i)
         fm_oc_op3 <= #UDLY 2'b00;
-    else if (fm_6_wr && conf_m)
+    else if (fm_6_wr)
         fm_oc_op3 <= #UDLY wr_data[5:4];
 end
 
@@ -1606,7 +1596,7 @@ Current Sense Amplifier 2 Overcurrent Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H13_FM_6XFM_OC_OP2
     if (!rst_n_i)
         fm_oc_op2 <= #UDLY 2'b00;
-    else if (fm_6_wr && conf_m)
+    else if (fm_6_wr)
         fm_oc_op2 <= #UDLY wr_data[3:2];
 end
 
@@ -1620,7 +1610,7 @@ Current Sense Amplifier 1 Overcurrent Failure Behavior
 always_ff @(posedge clk_i or negedge rst_n_i) begin : H13_FM_6XFM_OC_OP1
     if (!rst_n_i)
         fm_oc_op1 <= #UDLY 2'b00;
-    else if (fm_6_wr && conf_m)
+    else if (fm_6_wr)
         fm_oc_op1 <= #UDLY wr_data[1:0];
 end
 
@@ -4285,7 +4275,7 @@ assign ft_3_reg[4:2]       = f_bl_scd                 ; // 0x11
 assign ft_3_reg[1:0]       = f_fi_scd                 ; // 0x11
 assign ft_4_reg[7:2]       = 6'b000000                ; // 0x12
 assign ft_4_reg[1:0]       = f_oc_op                  ; // 0x12
-assign fm_6_reg[7:6]       = fm_6_rsc_7_6             ; // 0x13
+assign fm_6_reg[7:6]       = 2'b00                    ; // 0x13
 assign fm_6_reg[5:4]       = fm_oc_op3                ; // 0x13
 assign fm_6_reg[3:2]       = fm_oc_op2                ; // 0x13
 assign fm_6_reg[1:0]       = fm_oc_op1                ; // 0x13

@@ -15,6 +15,7 @@ module lbist_top #(
     input  logic                                 otp_por_done_i      ,// from otp_top: POR load attempt complete
     input  logic                                 otp_image_valid_i   ,// from otp_top: checked payload valid
     input  logic                                 otp_crc_err_i       ,// from otp_top: checked payload CRC error
+    input  logic [11:0]                          dadc_trim_offset_i  ,// checked OTP: {DADC3, DADC2, DADC1}
     input  logic                                 otp_active_page_i   ,// from otp_top: loaded physical page
     output logic                                 otp_stream_start_o  ,// planned to otp_top: one-clock stream request
     input  logic [7:0]                           otp_stream_data_i   ,// from otp_top: checked payload stream byte
@@ -108,6 +109,31 @@ module lbist_top #(
     input  logic                                 i_pll_reset_n       ,// from dig_top: active-low PLL reset from analog for OCC test
     input  logic                                 i_ate_clk            // from dig_top: ATE clock input for OCC test clock path
 );
+    // WWD is configured by the register banks and serviced by accepted SPI reads.
+    logic [4:0] wwd_loop_count;
+    logic [7:0] wwd_count_low;
+    logic [7:0] wwd_count_mid;
+    logic [7:0] wwd_count_high;
+    logic       wwd_service_error;
+    logic       wwd_fault;
+
+    // Provisional safety boundary: mode, analog enable and fault-manager
+    // sources have not been integrated. Keep all gate drivers disabled.
+    logic [2:0] gate_gh;
+    logic [2:0] gate_gl;
+    logic [2:0] gate_gh_cmd;
+    logic [2:0] gate_gl_cmd;
+    logic [2:0] gate_hs_req;
+    logic [2:0] gate_ls_req;
+    logic [5:0] gate_input_event;
+    logic [31:0] monitor_fault_live;
+    logic [31:0] monitor_fault_event;
+    logic [95:0] monitor_detail_live;
+    logic [95:0] monitor_detail_event;
+    logic monitor_fast_all;
+    logic [2:0] monitor_fast_hb;
+    logic [2:0] monitor_fast_hs;
+    logic [2:0] monitor_fast_ls;
 
     // The OTP byte-stream consumer is not integrated yet.
     assign otp_stream_start_o = 1'b0;
@@ -165,6 +191,9 @@ module lbist_top #(
     logic [2:0] cfg_wwd_count;
     logic [2:0] cfg_wwd_ratio;
     logic [1:0] cfg_wwd_tp;
+    logic       cfg_gate_path_en;
+    logic       mpw_normal_mode;
+    logic       cfg_dt_bypass;
     logic [7:0] cfg_dths;
     logic [7:0] cfg_dtls;
     logic       cfg_in_diag_act;
@@ -211,6 +240,7 @@ module lbist_top #(
     logic [1:0] cfg_dadc_sample_time;
     logic [1:0] cfg_f_bl_rdm;
     logic       cfg_dadc_sel_vdhx;
+    logic [2:0] cfg_dadc_pfb;
     logic       cfg_dadc_bypass_ana;
     logic [3:0] cfg_dadc_sar_steps;
 
@@ -515,7 +545,7 @@ module lbist_top #(
         .en_vreg_op_clr          ( '0                                                              ),
         .dis_st                  (                                                                 ),
         .en_st                   (                                                                 ),
-        .norm_m                  ( '0                                                              ),
+        .norm_m                  ( mpw_normal_mode                                                 ),
         .rect_m                  ( '0                                                              ),
         .err_m                   ( '0                                                              ),
         .soff_m                  ( '0                                                              ),
@@ -682,6 +712,7 @@ module lbist_top #(
         .dadc_sel_vdhx           ( cfg_dadc_sel_vdhx        ),
         .dadc_trigger_mode       ( cfg_dadc_trigger_mode    ),
         .dadc_hadc_trig          ( cfg_dadc_hadc_trig       ),
+        .dadc_pfb                ( cfg_dadc_pfb           ),
         .dadc_comp_vth0          ( cfg_dadc_comp_vth0     ),
         .dadc_comp_vth1          ( cfg_dadc_comp_vth1     ),
         .dadc_comp_vth2          ( cfg_dadc_comp_vth2     ),
@@ -716,6 +747,8 @@ module lbist_top #(
         .dadc_clk_sel            ( dadc_clk_sel_o           ),
         .currupt_en              (                        ),
         .wwd_always_open         ( cfg_wwd_always_open    ),
+        .gate_path_en            ( cfg_gate_path_en       ),
+        .dt_bypass               ( cfg_dt_bypass          ),
         .osc_check_en            (                        ),
         .osc_check_en_clr        ( '0                     ),
         .lbist_done              ( lbist_done_i           ),
@@ -745,23 +778,10 @@ module lbist_top #(
         .reg_bus                 ( user_bus               )
     );
 
-    // Provisional safety boundary: mode, analog enable and fault-manager
-    // sources have not been integrated. Keep all gate drivers disabled.
-    logic [2:0] gate_gh;
-    logic [2:0] gate_gl;
-    logic [2:0] gate_gh_cmd;
-    logic [2:0] gate_gl_cmd;
-    logic [2:0] gate_hs_req;
-    logic [2:0] gate_ls_req;
-    logic [5:0] gate_input_event;
-    logic [31:0] monitor_fault_live;
-    logic [31:0] monitor_fault_event;
-    logic [95:0] monitor_detail_live;
-    logic [95:0] monitor_detail_event;
-    logic monitor_fast_all;
-    logic [2:0] monitor_fast_hb;
-    logic [2:0] monitor_fast_hs;
-    logic [2:0] monitor_fast_ls;
+
+    // MPW has no dedicated ENA, INH_N or SOFF_N pads. The user enable
+    // resets low. Mask test activity independently of the software request.
+    assign mpw_normal_mode = ~(i_scan_mode | lbist_state_i | lbist_en_i | lbist_start_i | lbist_recover_i);
 
     gate_path #(
         .UDLY ( UDLY )
@@ -770,12 +790,13 @@ module lbist_top #(
         .rst_n_i                 ( i_rst_n                      ),
         .ih_n_i                  ( {i_ih3_n, i_ih2_n, i_ih1_n}  ),
         .il_i                    ( {i_il3, i_il2, i_il1}        ),
-        .output_stage_en_i       ( '0                           ),
+        .output_stage_en_i       ( cfg_gate_path_en             ),
         .hb_enable_i             ( {cfg_en_hb3 & ~cfg_dis_hb3, cfg_en_hb2 & ~cfg_dis_hb2, cfg_en_hb1 & ~cfg_dis_hb1} ),
-        .normal_mode_i           ( '0                           ),
-        .ena_i                   ( '0                           ),
-        .inh_n_i                 ( '0                           ),
-        .soff_n_i                ( '0                           ),
+        .normal_mode_i           ( mpw_normal_mode              ),
+        .ena_i                   ( 1'b1                         ),
+        .inh_n_i                 ( 1'b1                         ),
+        .soff_n_i                ( 1'b1                         ),
+        .dt_bypass_i             ( cfg_dt_bypass                ),
         .dt_hs_i                 ( cfg_dths ),
         .dt_ls_i                 ( cfg_dtls ),
         .input_diag_en_i         ( cfg_in_diag_act ),
@@ -882,13 +903,6 @@ module lbist_top #(
     assign o_gl2 = gate_gl[1];
     assign o_gl3 = gate_gl[2];
 
-    // WWD is configured by the register banks and serviced by accepted SPI reads.
-    logic [4:0] wwd_loop_count;
-    logic [7:0] wwd_count_low;
-    logic [7:0] wwd_count_mid;
-    logic [7:0] wwd_count_high;
-    logic       wwd_service_error;
-    logic       wwd_fault;
 
     wwd_core #(
         .UDLY ( UDLY )
@@ -964,6 +978,7 @@ module lbist_top #(
         .dadc_clk                ( dadc_clk_i             ),
         .dadc_clk_n              ( dadc_clkn_i            ),
         .dadc_rst_n              ( dadc_rst_n_i           ),
+        .dadc_trim_offset_i      ( dadc_trim_offset_i     ),
         .i_dadc_init_done        ( i_dadc_init_done       ),
         .i_dadc_data_out1        ( i_dadc_data_out1       ),
         .i_dadc_data_out2        ( i_dadc_data_out2       ),
@@ -1014,9 +1029,9 @@ module lbist_top #(
         .i_gl1                   ( o_gl1                  ),
         .i_gl2                   ( o_gl2                  ),
         .i_gl3                   ( o_gl3                  ),
-        .i_pfb_1                 ( '0                     ),
-        .i_pfb_2                 ( '0                     ),
-        .i_pfb_3                 ( '0                     ),
+        .i_pfb_1                 ( cfg_dadc_pfb[0]        ),
+        .i_pfb_2                 ( cfg_dadc_pfb[1]        ),
+        .i_pfb_3                 ( cfg_dadc_pfb[2]        ),
         .st_scd_hs               ( '0                     ),
         .st_scd_ls               ( '0                     ),
         .st_hs                   ( '0                     ),
